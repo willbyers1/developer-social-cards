@@ -96,3 +96,65 @@ The GitShowcase repository organizes logic into component, service, type, and co
 - **Shields.io**: External badge generation service used within generated README markdown.
 - **Google Gemini API**: Configured AI service integration endpoint.
 
+## ⚙️ Environment Variables
+
+Configure the following environment variables when integrating external services or deploying the application:
+
+- `GEMINI_API_KEY`: API key for accessing Google Gemini services. Set to `your_value_here`.
+- `APP_URL`: Base URL host address for the application. Set to `your_value_here`.
+- `DISABLE_HMR`: Flag to disable Hot Module Replacement during development. Set to `your_value_here`.
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+Install Bun on your local machine to execute package scripts.
+
+### Installation
+
+Install the project dependencies:
+
+```bash
+bun install
+```
+
+### Running Development Server
+
+Start the local development server:
+
+```bash
+bun run dev
+```
+
+### Building for Production
+
+Compile the production build assets:
+
+```bash
+bun run build
+```
+
+Preview the generated production build locally:
+
+```bash
+bun run preview
+```
+
+### Maintenance Commands
+
+Clean project build cache and generated files:
+
+```bash
+bun run clean
+```
+
+Run the linter across application files:
+
+```bash
+bun run lint
+```
+
+## 🔒 Privacy & Security
+
+- GitHub Personal Access Tokens provided by users are passed directly in HTTP headers to GitHub REST API without being stored on external servers.
+- GitHub repository responses are cached locally within browser sessionStorage for up to 10 minutes.
