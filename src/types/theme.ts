@@ -58,3 +58,18 @@ export const APP_THEMES: Record<AppTheme, AppThemeConfig> = {
     dotColor: '#22c55e',
     bgCanvas: '#041308',
     cardThemeEquivalent: 'crt',
+    accentColor: '#22c55e',
+    accentSecondary: '#4ade80',
+    glitchColors: ['#22c55e', '#4ade80', '#16a34a', '#86efac'],
+  },
+  monochrome: {
+    id: 'monochrome',
+    name: 'Matte Carbon',
+    dotColor: '#e2e8f0',
+    bgCanvas: '#121214',
+    cardThemeEquivalent: 'monochrome',
+    accentColor: '#e2e8f0',
+    accentSecondary: '#94a3b8',
+    glitchColors: ['#ffffff', '#94a3b8', '#cbd5e1', '#64748b'],
+  },
+};
