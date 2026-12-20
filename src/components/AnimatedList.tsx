@@ -129,3 +129,106 @@ const DEFAULT_ITEMS: AnimatedListEntry[] = [
   { icon: glyph(Video01Icon), title: 'Teaser cut.mov', description: '86 MB', meta: '3w' }
 ];
 
+const HIDDEN: Record<Animation, Record<'above' | 'below', string>> = {
+  pop: { above: 'translate3d(0, -12px, 0) scale(0.8)', below: 'translate3d(0, 12px, 0) scale(0.8)' },
+  slide: { above: 'translate3d(0, -28px, 0) scale(0.98)', below: 'translate3d(0, 28px, 0) scale(0.98)' },
+  fade: { above: 'translate3d(0, -4px, 0)', below: 'translate3d(0, 4px, 0)' }
+};
+
+const SPRING =
+  'linear(0, 0.0603, 0.2033, 0.3821, 0.5633, 0.7258, 0.8584, 0.9574, 1.0242, 1.0634, 1.0809, 1.0828, 1.0747, 1.0613, 1.046, 1.0313, 1.0186, 1.0085, 1.0012, 0.9965, 0.994, 0.9931, 0.9933, 0.9941, 0.9953, 0.9966, 0.9978, 0.9988, 1)';
+
+const smootherstep = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+
+const FADE_MASK = (() => {
+  const steps = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1];
+  const top = steps.map(t => `rgba(0, 0, 0, ${smootherstep(t).toFixed(3)}) calc(var(--al-fade-top) * ${t})`);
+  const bottom = [...steps]
+    .reverse()
+    .map(t => `rgba(0, 0, 0, ${smootherstep(t).toFixed(3)}) calc(100% - var(--al-fade-bottom) * ${t})`);
+  return `linear-gradient(to bottom, ${[...top, ...bottom].join(', ')})`;
+})();
+
+const size = (value: number | string) => (typeof value === 'number' ? `${value}px` : value);
+
+const AnimatedList = ({
+  items = DEFAULT_ITEMS,
+  onItemSelect,
+  renderItem,
+  initialSelectedIndex = -1,
+  selectOnHover = true,
+  enableArrowNavigation = true,
+  loop = false,
+  animation = 'pop',
+  animateOnce = false,
+  stagger = 0.05,
+  showGradients = true,
+  fadeSize = 56,
+  displayScrollbar = true,
+  frame = true,
+  theme = 'dark',
+  accentColor,
+  radius = 14,
+  gap = 8,
+  width = 420,
+  maxHeight = 440,
+  className = '',
+  itemClassName = '',
+  style
+}: AnimatedListProps) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const ringRef = useRef<HTMLSpanElement>(null);
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const engineRef = useRef<Engine | null>(null);
+  const keyboardRef = useRef(false);
+  const navigatingRef = useRef(false);
+  const [selected, setSelected] = useState(initialSelectedIndex);
+  const baseId = useId();
+  const settings = {
+    items,
+    onItemSelect,
+    selected,
+    selectOnHover,
+    enableArrowNavigation,
+    loop,
+    animation,
+    animateOnce,
+    stagger,
+    showGradients,
+    fadeSize
+  };
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+
+  useIsomorphicLayoutEffect(() => {
+    const root = rootRef.current;
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    const indicator = indicatorRef.current;
+    const ring = ringRef.current;
+    if (!root || !viewport || !track || !indicator || !ring) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const springEase = CSS.supports?.('transition-timing-function', 'linear(0, 1)')
+      ? SPRING
+      : 'cubic-bezier(0.34, 1.4, 0.64, 1)';
+    const transition = `transform 620ms ${springEase}, opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease`;
+    const motion = { y: 0, h: 0, vy: 0, vh: 0, ty: 0, th: 0, ready: false };
+    const fades = { top: '', bottom: '' };
+    let boxes: (number[] | null)[] = [];
+    let current: Animation | 'none' | null = null;
+    let entered = false;
+    let engaged = false;
+    let pointer = [0, 0];
+    let raf = 0;
+    let last = 0;
+
+    const mode = (): Animation | 'none' => {
+      const chosen = settingsRef.current.animation;
+      if (chosen === 'none' || !HIDDEN[chosen]) return 'none';
+      return reduced ? 'fade' : chosen;
+    };
+
