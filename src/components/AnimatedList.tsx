@@ -327,3 +327,106 @@ const AnimatedList = ({
       boxes = itemRefs.current.map(item => (item ? [offset + item.offsetTop, item.offsetHeight] : null));
     };
 
+    const reveal = (entrance: boolean) => {
+      if (!entered) return;
+      const s = settingsRef.current;
+      const top = viewport.scrollTop;
+      const view = viewport.clientHeight;
+      let order = 0;
+      itemRefs.current.forEach((item, index) => {
+        const box = boxes[index];
+        if (!item || !box) return;
+        const start = box[0] - top;
+        const overlap = Math.min(view, start + box[1]) - Math.max(0, start);
+        const hidden =
+          current !== 'none' && overlap < Math.min(box[1], view) * 0.5 && !(s.animateOnce && item.dataset.seen);
+        const state = hidden ? (start + box[1] / 2 < view / 2 ? 'above' : 'below') : 'in';
+        if (state === item.dataset.state) return;
+        const delay = entrance && !hidden ? (order++ * Math.max(0, s.stagger)).toFixed(3) : 0;
+        item.style.transitionDelay = delay ? `${delay}s, ${delay}s, 0s` : '';
+        if (!hidden) item.dataset.seen = 'true';
+        apply(item, state);
+      });
+      syncRing();
+    };
+
+    const sync = () => {
+      const s = settingsRef.current;
+      itemRefs.current.length = s.items.length;
+      const items = itemRefs.current.filter((item): item is HTMLDivElement => Boolean(item));
+      const next = mode();
+      const changed = next !== current;
+      const restyle = changed ? items : items.filter(item => !item.dataset.state);
+      current = next;
+      if (current === 'none') entered = true;
+      if (restyle.length) {
+        const elements = changed ? [...restyle, ring] : restyle;
+        for (const element of elements) element.style.transition = 'none';
+        for (const item of restyle)
+          apply(item, current === 'none' ? 'in' : (item.dataset.state as State | undefined) || 'below');
+        if (changed) apply(ring, (itemRefs.current[s.selected]?.dataset.state as State | undefined) || 'in');
+        void root.offsetHeight;
+        for (const element of elements) element.style.transition = transition;
+      }
+      measure();
+      reveal(restyle.length > 0);
+    };
+
+    sync();
+
+    const gate =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(
+            (entries, observer) => {
+              if (!entries.some(entry => entry.isIntersecting)) return;
+              observer.disconnect();
+              if (entered) return;
+              entered = true;
+              measure();
+              reveal(true);
+            },
+            { rootMargin: '0px 0px -10% 0px' }
+          );
+    if (!entered) {
+      if (gate) gate.observe(root);
+      else {
+        entered = true;
+        reveal(true);
+      }
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      place(true);
+      updateFades();
+      measure();
+      reveal(false);
+    });
+    resizeObserver.observe(viewport);
+    resizeObserver.observe(track);
+
+    const onScroll = () => {
+      updateFades();
+      reveal(false);
+    };
+
+    const onKey = (event: KeyboardEvent) => {
+      const s = settingsRef.current;
+      if (!s.enableArrowNavigation || event.defaultPrevented) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const active = document.activeElement;
+      const focused = active === viewport;
+      const idle = !active || active === document.body || active === document.documentElement;
+      if (!focused && !(engaged && idle)) return;
+      const count = s.items.length;
+      if (!count) return;
+      const index = s.selected;
+      let next: number | null = null;
+      if (event.key === 'ArrowDown') next = index < 0 ? 0 : index + 1;
+      else if (event.key === 'ArrowUp') next = index < 0 ? count - 1 : index - 1;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = count - 1;
+      else if ((event.key === 'Enter' || (focused && event.key === ' ')) && index >= 0 && index < count) {
+        event.preventDefault();
+        s.onItemSelect?.(s.items[index], index);
+        return;
