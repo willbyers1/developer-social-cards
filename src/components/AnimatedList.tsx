@@ -530,3 +530,74 @@ const AnimatedList = ({
           '--al-radius': `${Math.max(0, radius)}px`,
           '--al-gap': `${Math.max(0, gap)}px`,
           '--al-width': size(width),
+          '--al-accent': accentColor || 'var(--al-ink)',
+          ...(accentColor
+            ? { '--al-ring': accentColor, '--al-ring-fill': `color-mix(in srgb, ${accentColor} 8%, transparent)` }
+            : {}),
+          ...style
+        } as CSSProperties
+      }
+    >
+      <div
+        ref={viewportRef}
+        className={`animated-list__viewport${displayScrollbar ? '' : ' animated-list__viewport--bare'}`}
+        role="listbox"
+        tabIndex={0}
+        aria-activedescendant={selected >= 0 && selected < items.length ? `${baseId}-${selected}` : undefined}
+        style={{
+          maxHeight: size(maxHeight),
+          maskImage: showGradients ? FADE_MASK : undefined,
+          WebkitMaskImage: showGradients ? FADE_MASK : undefined
+        }}
+      >
+        <div ref={trackRef} className="animated-list__track">
+          {items.map((item, index) => {
+            const entry: AnimatedListEntry = item !== null && typeof item === 'object' ? item : { title: item };
+            const isSelected = index === selected;
+            return (
+              <div
+                key={entry.id ?? index}
+                ref={element => {
+                  itemRefs.current[index] = element;
+                }}
+                id={`${baseId}-${index}`}
+                className={`animated-list__item ${itemClassName}`.trim()}
+                role="option"
+                aria-selected={isSelected}
+                data-index={index}
+                data-selected={isSelected ? '' : undefined}
+                onPointerEnter={selectOnHover ? () => hover(index) : undefined}
+                onClick={() => choose(item, index)}
+              >
+                {renderItem ? (
+                  renderItem(item, index, isSelected)
+                ) : (
+                  <>
+                    {(entry.image || entry.icon) && (
+                      <span className="animated-list__lead">
+                        {entry.image ? <img src={entry.image} alt="" draggable={false} /> : entry.icon}
+                      </span>
+                    )}
+                    <span className="animated-list__text">
+                      <span className="animated-list__title">{entry.title}</span>
+                      {entry.description && <span className="animated-list__description">{entry.description}</span>}
+                    </span>
+                    {entry.meta && <span className="animated-list__meta">{entry.meta}</span>}
+                  </>
+                )}
+                <span className="animated-list__rim" aria-hidden="true" />
+              </div>
+            );
+          })}
+          <span ref={indicatorRef} className="animated-list__indicator" aria-hidden="true">
+            <span ref={ringRef} className="animated-list__ring" />
+          </span>
+        </div>
+      </div>
+      {frame && <span className="animated-list__frame-rim" aria-hidden="true" />}
+    </div>
+  );
+};
+
+export default AnimatedList;
+export { AnimatedList };
