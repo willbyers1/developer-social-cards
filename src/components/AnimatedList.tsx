@@ -430,3 +430,103 @@ const AnimatedList = ({
         event.preventDefault();
         s.onItemSelect?.(s.items[index], index);
         return;
+      }
+      if (next === null) return;
+      event.preventDefault();
+      next = s.loop ? (next + count) % count : Math.min(count - 1, Math.max(0, next));
+      keyboardRef.current = true;
+      navigatingRef.current = true;
+      setSelected(next);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      const moved = event.clientX !== pointer[0] || event.clientY !== pointer[1];
+      pointer = [event.clientX, event.clientY];
+      if (!navigatingRef.current || !moved) return;
+      navigatingRef.current = false;
+      const item = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-index]') : null;
+      if (item && root.contains(item) && settingsRef.current.selectOnHover) setSelected(Number(item.dataset.index));
+    };
+
+    const onEnter = () => {
+      engaged = true;
+    };
+    const onLeave = () => {
+      engaged = false;
+    };
+
+    viewport.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('keydown', onKey);
+    root.addEventListener('pointerenter', onEnter);
+    root.addEventListener('pointerleave', onLeave);
+    root.addEventListener('pointermove', onPointerMove);
+
+    updateFades();
+    place(true);
+    syncRing();
+
+    engineRef.current = { place, syncRing, updateFades, sync };
+
+    return () => {
+      cancelAnimationFrame(raf);
+      gate?.disconnect();
+      resizeObserver.disconnect();
+      viewport.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKey);
+      root.removeEventListener('pointerenter', onEnter);
+      root.removeEventListener('pointerleave', onLeave);
+      root.removeEventListener('pointermove', onPointerMove);
+      engineRef.current = null;
+    };
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    engineRef.current?.sync();
+  }, [items, animation]);
+
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    engine.place(false);
+    engine.syncRing();
+    if (!keyboardRef.current) return;
+    keyboardRef.current = false;
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    const item = itemRefs.current[selected];
+    if (!viewport || !track || !item) return;
+    const top = track.offsetTop + item.offsetTop;
+    const bottom = top + item.offsetHeight;
+    const room = Math.max(0, (viewport.clientHeight - item.offsetHeight) / 2);
+    const margin = Math.min(showGradients ? Math.max(12, fadeSize) : 12, room);
+    if (top < viewport.scrollTop + margin) {
+      viewport.scrollTo({ top: Math.max(0, top - margin), behavior: 'smooth' });
+    } else if (bottom > viewport.scrollTop + viewport.clientHeight - margin) {
+      viewport.scrollTo({ top: bottom - viewport.clientHeight + margin, behavior: 'smooth' });
+    }
+  }, [selected, fadeSize, showGradients]);
+
+  useEffect(() => {
+    engineRef.current?.updateFades();
+  }, [showGradients, fadeSize, maxHeight, gap]);
+
+  const hover = (index: number) => {
+    if (!navigatingRef.current) setSelected(index);
+  };
+
+  const choose = (item: AnimatedListItem, index: number) => {
+    setSelected(index);
+    onItemSelect?.(item, index);
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      className={`animated-list${frame ? ' animated-list--framed' : ''} ${className}`.trim()}
+      data-animated={animation !== 'none' ? '' : undefined}
+      style={
+        {
+          ...(THEMES[theme] ?? THEMES.dark),
+          '--al-radius': `${Math.max(0, radius)}px`,
+          '--al-gap': `${Math.max(0, gap)}px`,
+          '--al-width': size(width),
