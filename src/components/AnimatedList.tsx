@@ -232,3 +232,98 @@ const AnimatedList = ({
       return reduced ? 'fade' : chosen;
     };
 
+    const apply = (element: HTMLElement, state: State) => {
+      element.dataset.state = state;
+      const pose = current && current !== 'none' && state !== 'in' ? HIDDEN[current][state] : '';
+      element.style.transform = pose;
+      element.style.opacity = pose ? '0' : '';
+    };
+
+    const syncRing = () => {
+      const item = itemRefs.current[settingsRef.current.selected];
+      if (!item) return;
+      const state = (item.dataset.state as State | undefined) || 'in';
+      if (state === ring.dataset.state) return;
+      ring.style.transitionDelay = item.style.transitionDelay;
+      apply(ring, state);
+    };
+
+    const write = () => {
+      indicator.style.transform = `translate3d(0, ${motion.y.toFixed(2)}px, 0)`;
+      indicator.style.height = `${motion.h.toFixed(2)}px`;
+    };
+
+    const frame = (now: number) => {
+      raf = 0;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now;
+      const omega = 30;
+      const zeta = 0.78;
+      const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+      const h = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        motion.vy += (omega * omega * (motion.ty - motion.y) - 2 * zeta * omega * motion.vy) * h;
+        motion.vh += (omega * omega * (motion.th - motion.h) - 2 * zeta * omega * motion.vh) * h;
+        motion.y += motion.vy * h;
+        motion.h += motion.vh * h;
+      }
+      const moving =
+        Math.abs(motion.ty - motion.y) > 0.05 ||
+        Math.abs(motion.th - motion.h) > 0.05 ||
+        Math.abs(motion.vy) + Math.abs(motion.vh) > 0.5;
+      if (!moving) {
+        motion.y = motion.ty;
+        motion.h = motion.th;
+        motion.vy = motion.vh = 0;
+      }
+      write();
+      if (moving) raf = requestAnimationFrame(frame);
+    };
+
+    const place = (snap: boolean) => {
+      const item = itemRefs.current[settingsRef.current.selected];
+      if (!item) {
+        indicator.style.opacity = '0';
+        motion.ready = false;
+        return;
+      }
+      indicator.style.opacity = '1';
+      motion.ty = item.offsetTop;
+      motion.th = item.offsetHeight;
+      if (snap || reduced || !motion.ready) {
+        motion.y = motion.ty;
+        motion.h = motion.th;
+        motion.vy = motion.vh = 0;
+        motion.ready = true;
+        write();
+        return;
+      }
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    const updateFades = () => {
+      const s = settingsRef.current;
+      const span = Math.max(1, s.fadeSize);
+      const { scrollTop, scrollHeight, clientHeight } = viewport;
+      const top = s.showGradients ? Math.min(span, Math.max(0, scrollTop)) : 0;
+      const bottom = s.showGradients ? Math.min(span, Math.max(0, scrollHeight - clientHeight - scrollTop)) : 0;
+      const nextTop = `${top.toFixed(1)}px`;
+      const nextBottom = `${bottom.toFixed(1)}px`;
+      if (nextTop !== fades.top) {
+        fades.top = nextTop;
+        viewport.style.setProperty('--al-fade-top', nextTop);
+      }
+      if (nextBottom !== fades.bottom) {
+        fades.bottom = nextBottom;
+        viewport.style.setProperty('--al-fade-bottom', nextBottom);
+      }
+    };
+
+    const measure = () => {
+      const offset = track.offsetTop;
+      boxes = itemRefs.current.map(item => (item ? [offset + item.offsetTop, item.offsetHeight] : null));
+    };
+
