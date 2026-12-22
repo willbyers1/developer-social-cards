@@ -118,3 +118,50 @@ export const BadgeBuilder: React.FC<BadgeBuilderProps> = ({ data, onCopySuccess 
         </div>
       </div>
 
+      {/* Badges Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+        {badges.map((b) => (
+          <div
+            key={b.name}
+            className="flex items-center justify-between gap-4 p-4 rounded-lg bg-slate-950/60 border border-slate-800/80 hover:border-slate-700 transition-colors"
+          >
+            <div className="space-y-2 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-slate-200">{b.name}</span>
+                <span className="text-[10px] text-slate-500 font-mono">· {b.category}</span>
+              </div>
+              <div className="pt-1">
+                <img src={b.imgUrl} alt={b.name} className="h-6 object-contain" />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5 shrink-0">
+              <button
+                onClick={() => handleCopyMarkdown(b)}
+                className="flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700/60 transition-colors"
+              >
+                {copiedKey === b.name + '-md' ? (
+                  <Check className="w-3 h-3 text-emerald-400" />
+                ) : (
+                  <Copy className="w-3 h-3 text-slate-400" />
+                )}
+                <span>Markdown</span>
+              </button>
+              <button
+                onClick={() => handleCopyHtml(b)}
+                className="flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800/60 hover:bg-slate-700 text-slate-300 text-xs font-mono border border-slate-700/40 transition-colors"
+              >
+                {copiedKey === b.name + '-html' ? (
+                  <Check className="w-3 h-3 text-emerald-400" />
+                ) : (
+                  <Copy className="w-3 h-3 text-slate-400" />
+                )}
+                <span>HTML</span>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
