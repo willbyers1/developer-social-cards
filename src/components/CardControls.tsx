@@ -142,3 +142,102 @@ export const CardControls: React.FC<CardControlsProps> = ({
           </button>
           <button
             type="button"
+            onClick={() => setOptions((prev) => ({ ...prev, showLanguages: !prev.showLanguages }))}
+            className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              options.showLanguages
+                ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300'
+                : 'bg-slate-950/40 border-slate-800 text-slate-500'
+            }`}
+          >
+            Language Bar: {options.showLanguages ? 'ON' : 'OFF'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setOptions((prev) => ({ ...prev, showStack: !prev.showStack }))}
+            className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              options.showStack
+                ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300'
+                : 'bg-slate-950/40 border-slate-800 text-slate-500'
+            }`}
+          >
+            Tech Stack Tags: {options.showStack ? 'ON' : 'OFF'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setOptions((prev) => ({ ...prev, showAvatar: !prev.showAvatar }))}
+            className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              options.showAvatar
+                ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300'
+                : 'bg-slate-950/40 border-slate-800 text-slate-500'
+            }`}
+          >
+            Owner Avatar: {options.showAvatar ? 'ON' : 'OFF'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setOptions((prev) => ({ ...prev, showMetrics: !prev.showMetrics }))}
+            className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              options.showMetrics
+                ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300'
+                : 'bg-slate-950/40 border-slate-800 text-slate-500'
+            }`}
+          >
+            Metrics Grid: {options.showMetrics ? 'ON' : 'OFF'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setOptions((prev) => ({ ...prev, showGlitchBg: !prev.showGlitchBg }))}
+            className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              options.showGlitchBg
+                ? 'bg-cyan-950/40 border-cyan-500/50 text-cyan-300'
+                : 'bg-slate-950/40 border-slate-800 text-slate-500'
+            }`}
+          >
+            Glitch Matrix: {options.showGlitchBg ? 'ON' : 'OFF'}
+          </button>
+        </div>
+      </div>
+
+      {/* 5. Primary Export Actions */}
+      <div className="pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row items-center gap-3">
+        <button
+          type="button"
+          onClick={onDownloadPng}
+          disabled={isDownloading}
+          className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-semibold text-xs sm:text-sm transition-all shadow-md shadow-emerald-500/20"
+        >
+          {isDownloading ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Rendering 2x PNG...</span>
+            </>
+          ) : (
+            <>
+              <Download className="w-4 h-4" />
+              <span>Download PNG (2x Retina)</span>
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onCopyImage}
+          disabled={isCopying}
+          className="w-full sm:w-auto flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition-colors"
+        >
+          {isCopying ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
+              <span>Copying...</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-4 h-4" />
+              <span>Copy Image</span>
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+};
