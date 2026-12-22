@@ -93,3 +93,106 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
             <TextType
               text={[
                 'viral showcase cards',
+                '2x retina social assets',
+                'modern dynamic READMEs',
+                'Shields.io badge blocks',
+                'open-source traction'
+              ]}
+              typingSpeed={60}
+              pauseDuration={1800}
+              deletingSpeed={35}
+              deleteMode="backspace"
+              typeEffect="fade"
+              mistakes={0.12}
+              cursorStyle="bar"
+              cursorColor="#10b981"
+              cursorGlide
+              showCursor
+              textColors={['#34d399', '#38bdf8', '#a78bfa', '#2dd4bf', '#f59e0b']}
+            />
+          </span>
+        </h1>
+        <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
+          Transform any public GitHub repository into a high-res social card ready for X & LinkedIn, complete with a modern dynamic README snippet.
+        </p>
+      </div>
+
+      {/* Main Search Input Form */}
+      <form onSubmit={handleSubmit} className="relative w-full max-w-2xl mx-auto mb-4">
+        <div className="relative flex items-center rounded-xl bg-slate-900/90 border border-slate-700/80 shadow-2xl shadow-emerald-950/20 focus-within:border-emerald-500/70 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all p-1.5">
+          <div className="pl-3.5 pr-2 text-slate-400">
+            <Search className="w-5 h-5 text-emerald-400/90" />
+          </div>
+          <input
+            ref={inputRef}
+            type="text"
+            value={inputVal}
+            onChange={(e) => setInputVal(e.target.value)}
+            placeholder="Enter GitHub Repo (e.g. facebook/react or username/repo)..."
+            className="w-full bg-transparent text-sm sm:text-base text-white placeholder-slate-500 font-mono focus:outline-none px-1 py-2"
+            autoComplete="off"
+            spellCheck="false"
+          />
+          <div className="flex items-center gap-2 pr-1">
+            <span className="hidden sm:inline-block px-2 py-0.5 text-[11px] font-mono text-slate-400 bg-slate-800 rounded border border-slate-700/60">
+              /
+            </span>
+            <button
+              type="submit"
+              disabled={isLoading || !inputVal.trim()}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-semibold text-xs sm:text-sm transition-colors whitespace-nowrap shadow-sm shadow-emerald-500/30"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Fetching...</span>
+                </>
+              ) : (
+                <>
+                  <span>Generate</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {/* Sample Quick Selectors */}
+      <div className="flex flex-wrap items-center justify-center gap-2 max-w-2xl mx-auto mb-4 text-xs">
+        <span className="text-slate-500 flex items-center gap-1 shrink-0">
+          <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+          Try popular:
+        </span>
+        {SAMPLE_REPOS.map((sample) => (
+          <button
+            key={sample.displayName}
+            onClick={() => handleSelectSample(sample)}
+            type="button"
+            className="px-2.5 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition-colors font-mono text-[11px]"
+          >
+            {sample.displayName}
+          </button>
+        ))}
+      </div>
+
+      {/* Error Alert if search failed */}
+      {error && (
+        <div className="max-w-2xl mx-auto mb-4 p-3.5 rounded-lg bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs sm:text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="font-semibold text-rose-300">Fetch Failed</p>
+            <p className="text-rose-200/90 mt-0.5 leading-relaxed">{error}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Accordion for API Rate Limit & Personal Access Token */}
+      <div className="max-w-2xl mx-auto border border-slate-800 rounded-lg overflow-hidden bg-slate-900/40 mb-4">
+        <button
+          type="button"
+          onClick={() => setShowTokenSettings(!showTokenSettings)}
+          className="w-full px-4 py-2.5 flex items-center justify-between text-xs text-slate-400 hover:text-slate-200 transition-colors hover:bg-slate-800/40"
+        >
+          <div className="flex items-center gap-2">
+            <KeyRound className="w-3.5 h-3.5 text-cyan-400" />
